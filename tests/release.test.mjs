@@ -19,7 +19,7 @@ test('the site ships only public assets and local rendering dependencies',async(
   const files=(await readdir(root,{recursive:true,withFileTypes:true})).filter(e=>e.isFile())
   for(const file of files){
     const name=relative(root,join(file.parentPath,file.name))
-    assert.match(name,/^(\.nojekyll|[A-Za-z0-9/-]+\.(?:html|css|js|json|webp|mp3|mp4|vtt|svg|wasm|txt|woff2))$/)
+    assert.match(name,/^(\.nojekyll|[A-Za-z0-9/-]+\.(?:html|css|js|json|webp|mp3|mp4|vtt|svg|wasm|txt|woff2|png|webmanifest))$/)
     if(!/\.(html|css)$/.test(name))continue
     const data=await text(name)
     for(const m of data.matchAll(/(?:\bsrc="|\bposter="|url\(["']?)([^)"'\s]+)/g)){
