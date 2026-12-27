@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#091011">
+  <title>The Bellfounder’s Debt — A rhythm boss rush</title>
+  <meta name="description" content="Catch a giant’s hammer on the beat. Cast its blow into a bell. Build a choir and end a forty-year shift in this free rhythm action RPG.">
+  <meta property="og:title" content="The Bellfounder’s Debt">
+  <meta property="og:description" content="One shift owed. Forty years worked. Ring the creditors down.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://nearbycoder.github.io/the-bellfounders-debt/media/cover.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="media/cover.webp" as="image" fetchpriority="high">
+  <link rel="preload" href="fonts/cinzel-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="site.css">
+  <script type="module" src="score.js"></script>
+</head>
+<body>
+  <a class="skip" href="#play">Skip to game</a>
+  <header id="top">
+    <div class="wrap mast">
+      <a class="maker" href="#top"><img alt="" width="39" height="39" src="mark.svg"><span>nearbycoder</span></a>
+      <nav aria-label="Main">
+        <a href="#score">The score</a>
+        <a href="#duels">Duels</a>
+        <a href="#controls">Controls</a>
+        <a class="code-link" href="https://github.com/nearbycoder/the-bellfounders-debt" target="_blank" rel="noopener">Source <span data-i="link" data-size="15"></span></a>
+      </nav>
+      <button class="round" type="button" id="toggle-sound" aria-label="Mute the instruments" title="Mute the instruments" aria-pressed="false"><span data-i="sound"></span></button>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-sky" aria-hidden="true"></div>
+      <div class="wrap lead">
+        <div class="release">
+          <div class="edition"><i></i><span>Rhythm boss rush</span><i></i></div>
+          <h1 id="title" aria-label="The Bellfounder’s Debt"><span class="wordmark"><span class="the">The</span><span class="founder">Bellfounder’s</span><span class="debt">Debt</span></span></h1>
+          <p class="premise">One shift owed. Forty years worked.</p>
+          <div class="call">
+            <a href="play/" id="play" class="primary"><span data-i="play" data-size="22"></span> Play free</a>
+            <a href="media/trailer-720.mp4" class="watch" aria-haspopup="dialog"><span class="play-disc"><span data-i="play" data-size="22"></span></span><span>Watch trailer <small>0:48</small></span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="instrument" id="score" aria-labelledby="score-title">
+      <div class="wrap instrument-wrap">
+        <div class="score-copy">
+          <div class="kicker">The foundry score</div>
+          <h2 id="score-title">Strike a bell</h2>
+          <p>Tap the brass or press <span style="white-space:nowrap"><kbd>1</kbd> – <kbd>4</kbd>.</span></p>
+        </div>
+        <div class="carillon" aria-label="Four playable shield-bells" role="group">
+          <button type="button" data-tone="1" aria-keyshortcuts="1" aria-label="Anvil, key 1"><img src="art/bell0.webp" width="160" height="160" alt="" draggable="false"><kbd>1</kbd></button>
+          <button type="button" data-tone="2" aria-keyshortcuts="2" aria-label="Tread, key 2"><img src="art/bell1.webp" width="160" height="160" alt="" draggable="false"><kbd>2</kbd></button>
+          <button type="button" data-tone="3" aria-keyshortcuts="3" aria-label="Braid, key 3"><img src="art/bell2.webp" width="160" height="160" alt="" draggable="false"><kbd>3</kbd></button>
+          <button type="button" data-tone="4" aria-keyshortcuts="4" aria-label="Vesper, key 4"><img src="art/bell3.webp" width="160" height="160" alt="" draggable="false"><kbd>4</kbd></button>
+        </div>
+        <div class="phrase">
+          <div class="score-tape" aria-label="Eight-beat phrase. Select a beat to replace it." role="group"></div>
+          <div class="transport">
+            <button class="text-btn" id="listen" type="button" aria-pressed="false"><span data-i="play" data-size="17"></span> Play loop</button>
+            <button class="text-btn" id="clear" type="button"><span data-i="retry" data-size="15"></span> Clear</button>
+            <button id="clue" type="button" aria-label="A mark in the margin" title="A mark in the margin"><span data-i="book" data-size="21"></span></button>
+          </div>
+        </div>
+      </div>
+      <div id="secret" class="wrap" hidden>
+        <div class="margin-note" role="status">
+          <span class="portrait kit" aria-hidden="true"></span>
+          <div><b>Kit’s margin note</b><p id="hint-text"></p></div>
+          <button type="button" class="round" aria-label="Close note" id="fold"><span data-i="close"></span></button>
+        </div>
+        <button class="unlisted" id="unlisted" type="button" hidden><span data-i="bell" data-size="33"></span> Ring the hidden chime</button>
+      </div>
+      <span class="sr" aria-live="polite" id="ear"></span>
+    </section>
+
+    <section id="duels" class="spread" aria-labelledby="fight-title">
+      <div class="wrap plate">
+        <div class="story-intro">
+          <div class="kicker"><b></b> The Court of Hours</div>
+          <h2 id="fight-title">Make their blows<br><em>sing back.</em></h2>
+          <p>One borrowed shift paid for the flood wall. Forty years later, the bronze creditors still collect it every morning.</p>
+          <p>You’re Iona, the bellfounder. Every giant swallowed a piece of the song that ends the working day. Take it back, one hammer blow at a time.</p>
+          <a class="thin-link" href="play/">Enter the court <span data-i="arrow"></span></a>
+        </div>
+        <div class="gallery" aria-label="Gameplay screenshots" aria-roledescription="carousel" role="region">
+          <div class="photograph">
+            <button class="image-view" aria-label="Enlarge gameplay screenshot" type="button">
+              <img id="shot" src="media/duel.webp" alt="Iona parries the Usher on three circular bronze rings above a furnace." width="1280" height="720" loading="lazy">
+              <span class="enlarge" aria-hidden="true"><span data-i="plus" data-size="21"></span></span>
+            </button>
+          </div>
+          <div class="description">
+            <div class="panel-copy" aria-live="polite">
+              <div class="shot-index"><span id="counter">01 / 04</span><h3 id="shot-title">Catch the hammer</h3></div>
+              <p id="shot-info">Stand on the marked ring. Parry when the points meet. Hold, then release on the next beat for a riposte.</p>
+            </div>
+            <div class="arrows">
+              <button class="round" id="prev" type="button" aria-label="Previous screenshot"><span data-i="left"></span></button>
+              <button class="round" id="next" type="button" aria-label="Next screenshot"><span data-i="arrow"></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="voices" id="voices" aria-labelledby="cast-title">
+      <div class="wrap">
+        <article class="witness">
+          <div class="kicker" id="cast-title">Voices of the shift</div>
+          <div class="quotation" aria-live="polite">
+            <blockquote id="spoken">“You can take my wages. You can’t have my time.”</blockquote>
+            <p><b id="speaker">Iona</b><span id="job">Bellfounder</span></p>
+          </div>
+          <div class="cast-tray">
+            <div class="heads" role="group" aria-label="Choose a speaker">
+              <button data-actor="iona" aria-label="Iona" title="Iona" aria-pressed="true" type="button"><span class="portrait iona"></span></button>
+              <button data-actor="bram" aria-label="Bram" title="Bram" aria-pressed="false" type="button"><span class="portrait bram"></span></button>
+              <button data-actor="kit" aria-label="Kit" title="Kit" aria-pressed="false" type="button"><span class="portrait kit"></span></button>
+              <button data-actor="collector" aria-label="The Collector" title="The Collector" aria-pressed="false" type="button"><span class="portrait collector"></span></button>
+            </div>
+            <button class="text-btn" type="button" id="speak"><span data-i="sound" data-size="20"></span> Listen</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="manual" id="controls" aria-labelledby="guide-head">
+      <div class="wrap guide-layout">
+        <div>
+          <div class="kicker"><b></b> How to play</div>
+          <h2 id="guide-head">Take up<br><span>the fork</span></h2>
+          <p>Match the gold points by sight or follow the pulse by ear. Step clear of red sweeps. Tap a pair’s first blow. Hold a violet seal for two beats.</p>
+          <a class="primary" href="play/"><span data-i="play" data-size="22"></span> Play free</a>
+        </div>
+        <div class="instructions">
+          <div class="methods" aria-label="Control schemes" role="group">
+            <button data-method="keys" type="button" aria-pressed="true">Keyboard</button>
+            <button data-method="pointer" type="button" aria-pressed="false">Mouse &amp; touch</button>
+            <button data-method="gamepad" type="button" aria-pressed="false">Gamepad</button>
+          </div>
+          <dl id="keymap">
+            <div><dt>Step</dt><dd><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> or arrow keys</dd></div>
+            <div><dt>Parry</dt><dd><kbd>Space</kbd> or <kbd>J</kbd></dd></div>
+            <div><dt>Riposte</dt><dd>Hold the parry and release on the next beat</dd></div>
+            <div><dt>Menus</dt><dd>Arrows to move, Enter to select</dd></div>
+            <div><dt>Pause or back</dt><dd><kbd>Esc</kbd> or <kbd>P</kbd></dd></div>
+          </dl>
+          <p class="ease"><span data-i="gear" data-size="24"></span><span>Adjust timing grace, speed, audio delay, vibration and motion. Automatic steps, infinite life and a light rendering mode are available. All dialogue is captioned. Progress saves in your browser when storage is available.</span></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="maker" href="#top"><img src="mark.svg" width="40" height="40" alt="">nearbycoder</a>
+      <p><a href="https://github.com/nearbycoder/the-bellfounders-debt">Source on GitHub</a>
+        <a href="https://github.com/nearbycoder/the-bellfounders-debt/blob/main/LICENSE">MIT code</a>
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 media</a>
+        <a href="https://github.com/nearbycoder/the-bellfounders-debt/blob/main/CREDITS.md">Credits</a>
+      </p>
+      <a class="coffee" href="https://buymeacoffee.com/nearbycoder" target="_blank" rel="noopener noreferrer">Buy me a coffee <span data-i="link" data-size="15"></span></a>
+    </div>
+  </footer>
+
+  <dialog id="trailer" aria-label="Watch The Bellfounder’s Debt trailer">
+    <div class="dialog-head"><strong>Official trailer</strong><button class="round" type="button" aria-label="Close trailer" data-close><span data-i="close"></span></button></div>
+    <video id="film" controls playsinline preload="none" poster="media/cover.webp" width="1280" height="720" aria-label="The Bellfounder’s Debt gameplay trailer">
+      <source src="media/trailer-720.mp4" type="video/mp4">
+      <track src="media/trailer.vtt" kind="captions" srclang="en" label="English" default>
+      <a href="media/trailer-720.mp4">Download trailer</a>
+    </video>
+    <a class="download" href="media/trailer-720.mp4" download>Download 720p trailer</a>
+  </dialog>
+  <dialog id="lightbox" aria-label="Gameplay screenshot">
+    <div class="dialog-head"><strong id="big-title"></strong><button class="round" type="button" aria-label="Close screenshot" data-close><span data-i="close"></span></button></div>
+    <img id="big" alt="" width="1280" height="720">
+    <div class="image-arrows">
+      <button type="button" class="text-btn" id="big-prev"><span data-i="left" data-size="17"></span> Previous</button>
+      <button type="button" class="text-btn" id="big-next">Next <span data-i="arrow" data-size="17"></span></button>
+    </div>
+  </dialog>
+</body>
+</html>
