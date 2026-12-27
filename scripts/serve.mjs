@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('../site', import.meta.url))
 const mime={'.wasm':'application/wasm','.js':'text/javascript','.css':'text/css','.html':'text/html;charset=utf-8',
  '.woff2':'font/woff2','.mp4':'video/mp4','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml',
- '.vtt':'text/vtt','.mp3':'audio/mpeg','.json':'application/json','.txt':'text/plain'}
+ '.vtt':'text/vtt','.mp3':'audio/mpeg','.json':'application/json','.txt':'text/plain',
+ '.webmanifest':'application/manifest+json'}
 export const base='/the-bellfounders-debt/'
 export async function serve(port=0) {
   const server=createServer(async(req,res)=>{
