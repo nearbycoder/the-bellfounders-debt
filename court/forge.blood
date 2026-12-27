@@ -1,0 +1,170 @@
+namespace court
+
+// The shift itself pays for every casting. Metal only pays for optional
+// tempering. Uncast phrases can never be sold, spent or lost.
+@export("debt_count")
+pub fn count(s: State) -> i32 { count_of(s) }
+
+priv fn count_of(s: State) -> i32 {
+    let total = 0i32
+    for i in 0u64..4u64 {
+        if s.levels[i] > 0 { total += 1 }
+    }
+    total
+}
+
+@export("debt_price")
+pub fn price(s: State, id: i32) -> i32 {
+    if id < 0 || id > 3 || id >= s.cleared { return -1 }
+    match s.levels[id.to_u64()] { 0 => 0, 1 => 14, 2 => 32, 3 => 48, 4 => 72, _ => -1 }
+}
+
+@export("debt_cast")
+pub fn cast(mut s: State, id: i32) -> i32 {
+    if s.phase != 0 { return 0 }
+    let cost = price(s, id)
+    if cost < 0 || cost > s.metal { return 0 }
+    s.levels[id.to_u64()] += 1
+    s.metal -= cost
+    s.last_notice = std.num.max(s.last_notice, id + 1)
+    s.levels[id.to_u64()]
+}
+
+@export("debt_arrange")
+pub fn arrange(mut s: State, id: i32, slot: i32) -> i32 {
+    if s.phase != 0 || id < 0 || id > 3 || slot < 1 || slot > 8 { return 0 }
+    if s.levels[id.to_u64()] == 0 { return 0 }
+    s.slots[id.to_u64()] = slot
+    1
+}
+
+@export("debt_rate")
+pub fn rate(s: State) -> i32 {
+    let value = 0i32
+    for i in 0u64..4u64 { value += s.levels[i] }
+    value
+}
+
+// Input is wall time. Separate from score tempo so slow play, pausing, and
+// frame rate never penalize income. The bank holds at most 48 away earnings.
+@export("debt_work")
+pub fn work(mut s: State, ms: i32) -> i32 {
+    let fuel = bound(ms, 0, 1440000) * rate(s) + s.heat
+    let take = std.num.min(9999 - s.metal, std.num.min(48, fuel / 30000))
+    s.heat = fuel % 30000
+    s.metal += take
+    take
+}
+
+@export("debt_mask")
+pub fn mask(s: State, slot: i32) -> i32 { mask_of(s, slot) }
+
+priv fn mask_of(s: State, slot: i32) -> i32 {
+    let out = 0i32
+    for i in 0u64..4u64 {
+        if s.levels[i] > 0 && s.slots[i] == slot { out += 1i32 << i.to_i32() }
+    }
+    if s.oath == 3 && s.cleared == 6 {
+        for i in 0u64..4u64 {
+            if s.levels[i] > 0 && (s.slots[i] + 3) % 8 + 1 == slot { out += 1i32 << i.to_i32() }
+        }
+    }
+    out
+}
+
+// On the bench, preview the real repeating pattern. In a fight, Braid only
+// answers an actual preceding chime, so the first downbeat has no phantom echo.
+priv fn power(s: State, bits: i32, follows: bool) -> i32 {
+    let damage = 0i32
+    let voices = 0i32
+    for i in 0u64..4u64 {
+        if (bits & (1i32 << i.to_i32())) != 0 {
+            damage += s.levels[i]
+            voices += 1
+        }
+    }
+    if (bits & 1) != 0 && s.engraving[0] == 0 { damage += 2 }
+    if (bits & 4) != 0 {
+        if s.engraving[2] == 0 && follows { damage += 3 + s.levels[2] }
+        if s.engraving[2] == 1 && voices >= 2 { damage += 2 * voices + s.levels[2] }
+    }
+    if voices == 1 && s.cleared >= 5 && s.oath == 0 { damage += 2 }
+    // Two or more on the same beat resonate together.
+    if voices >= 2 { damage += 2 }
+    damage
+}
+
+@export("debt_power")
+pub fn preview(s: State, slot: i32) -> i32 {
+    let prior = if slot <= 1 { 8 } else { slot - 1 }
+    power(s, mask_of(s, slot), mask_of(s, prior) != 0)
+}
+
+priv fn chime(mut s: State, beat: i32) {
+    if beat < 4 { return }
+    let slot = (beat - 4) % 8 + 1
+    let reply = answer_at(s, beat)
+    let bits = mask_of(s, slot) | reply
+    if bits == 0 { return }
+    let strength = power(s, bits, s.prior_chime == beat - 1)
+    if reply != 0 {
+        // Even an existing chime gains the inlay bonus. A bell on an empty
+        // beat can start a new echo, supply a guard or join the next chord.
+        strength += inlay_bonus(s.lead - 1)
+        s.answers += 1
+    }
+    let when = beat * s.period
+    s.chime = bits
+    s.chime_at = when
+    s.chime_serial += 1
+    s.prior_chime = beat
+    s.total_bells = std.num.min(100000000, s.total_bells + 1)
+    s.chime_power = 0
+    if s.phase != 1 { return }
+    if (bits & 1) != 0 && s.engraving[0] == 1 { s.edge_end = when + 2 * s.period }
+    if (bits & 2) != 0 {
+        if s.engraving[1] == 0 {
+            s.ward_end = when + (s.levels[1] + 1) * s.period / 2
+        } else {
+            s.step_end = when + 4 * s.period
+        }
+    }
+    if (bits & 8) != 0 {
+        if s.engraving[3] == 0 {
+            s.lift_end = when + (s.levels[3] + 1) * s.period
+        } else if s.health < s.life && s.streak >= 5 && s.manual - s.mend_at >= 5 {
+            s.health += 1
+            s.mend_at = s.manual
+        }
+    }
+    // A choir can stagger any creditor, but the player lands the verdict.
+    let hit = std.num.max(0, std.num.min(strength, s.armor - 1))
+    s.chime_power = hit
+    s.armor -= hit
+    s.forge_damage += hit
+    s.score += hit * 10
+}
+
+// A second engraving is unlocked when the bell is tempered. Switching voices
+// costs nothing. The workers vote on a charter after the general strike.
+@export("debt_engrave")
+pub fn engrave(mut s: State, id: i32, choice: i32) -> i32 {
+    if s.phase != 0 || id < 0 || id > 3 || s.levels[id.to_u64()] < 2 { return 0 }
+    s.engraving[id.to_u64()] = bound(choice, 0, 1)
+    1
+}
+
+@export("debt_charter")
+pub fn charter(mut s: State, choice: i32) -> i32 {
+    if s.phase != 0 || s.cleared < 5 || choice < 0 || choice > 3 { return 0 }
+    if choice == 3 && s.cleared < 6 { return 0 }
+    s.oath = choice
+    1
+}
+
+@export("debt_night")
+pub fn night_court(mut s: State, on: i32) -> i32 {
+    if s.phase != 0 || s.cleared != 6 { return 0 }
+    s.night = bound(on, 0, 1)
+    1
+}

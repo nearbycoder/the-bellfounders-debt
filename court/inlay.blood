@@ -1,0 +1,40 @@
+namespace court
+
+// A single lead voice turns the player's own technique into a new beat.
+// No inlay is required to enter a district or finish the festival.
+@export("debt_inlay_price")
+pub fn get_inlay_price(s: State, id: i32) -> i32 { inlay_price(s, id) }
+
+priv fn inlay_price(s: State, id: i32) -> i32 {
+    if id < 0 || id > 3 || s.levels[id.to_u64()] < 5 { return -1 }
+    if s.inlaid[id.to_u64()] != 0 { 0 } else { 72 }
+}
+
+@export("debt_inlay")
+pub fn inlay(mut s: State, id: i32) -> i32 {
+    let price = inlay_price(s, id)
+    if s.phase != 0 || price < 0 || price > s.metal { return 0 }
+    s.metal -= price
+    s.inlaid[id.to_u64()] = 1
+    s.lead = if s.lead == id + 1 { 0 } else { id + 1 }
+    1
+}
+
+@export("debt_inlay_bonus")
+pub fn get_inlay_bonus(id: i32) -> i32 { inlay_bonus(id) }
+
+priv fn inlay_bonus(id: i32) -> i32 {
+    match id { 0 => 4, 1 => 7, 2 => 11, 3 => 17, _ => 0 }
+}
+
+priv fn answer(mut s: State, kind: i32, at: i32) {
+    if s.lead == kind && s.phase == 1 { s.answer_beat = at / s.period + 1 }
+}
+
+@export("debt_answer_at")
+pub fn get_answer_at(s: State, beat: i32) -> i32 { answer_at(s, beat) }
+
+priv fn answer_at(s: State, beat: i32) -> i32 {
+    if s.phase != 1 || s.lead == 0 || s.answer_beat != beat || beat < 5 { return 0 }
+    1i32 << (s.lead - 1)
+}

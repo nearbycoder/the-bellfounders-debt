@@ -1,0 +1,411 @@
+{
+  "bronze": {
+    "seconds": 14,
+    "caption": {
+      "description": "Professional isolated game Foley recording of bronze. Four completely separate sounds, loud and close, dead silent gaps, no music, no voices, only clean single hits. Start with a hard steel hammer blow against a heavy iron anvil, crisp attack and a short brutal metallic clank. After it dies, a brighter double scrape and clang. Then a single glorious clear sustained pure pitched bronze handbell strike with a sweet plangent decay. Last, a deep sonorous giant church bell toll with a long glorious resonant ring."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 3,
+        "description": "A single hard anvil hammer blow, short bright clank."
+      },
+      {
+        "start": 3,
+        "end": 5,
+        "description": "Quick parry of two clashing steel bars."
+      },
+      {
+        "start": 5,
+        "end": 9,
+        "description": "One beautiful handbell struck once, rings out."
+      },
+      {
+        "start": 9,
+        "end": 14,
+        "description": "Resonant low cathedral bell powerful strike, echoes into silence."
+      }
+    ]
+  },
+  "shift": {
+    "seconds": 40,
+    "caption": {
+      "description": "Original rhythmic dark fantasy chamber score for a martial dance in a forge, instrumental only. Unchanging steady 4/4, EXACTLY 96 beats per minute, 16 bars, D minor. Start right away on the beat. Continuous tense syncopated staccato low strings and deep skin drums with a memorable ostinato, hammered metal and little bell sounds answering every two bars. Strong muscular energy but space above the violas for chimes played by the player. Shadows, sparks, rising defiance. Rich close natural stereo acoustic mix. Circular progression, same instrumentation at both ends of loop, cut on the barline. No singing, voices, fade or lead in."
+    }
+  },
+  "ledger": {
+    "seconds": 48,
+    "caption": {
+      "description": "Original dark fantasy chamber action score for a dangerous dance with the wardens of a cathedral of debt. A strict 4/4 beat, firmly at 120 BPM. In D minor, no singing. Precise repeating offbeat cello bow stabs and low string octaves in a salty driving folk dance, high delicate hammered dulcimer, bronze metallophone ripples, and relentless pitched toms. Weighty downbeat, syncopated, elegant, agile, growing fiercer but always a steady 120 BPM. Immediate start on the downbeat, unchanging tempo, stereo music only, no fade or ending. Seamless game music loop, 24 bars."
+    }
+  },
+  "strike": {
+    "seconds": 48,
+    "caption": {
+      "description": "Original soundtrack final boss fight. The workers' strike, a roaring wind across the roofs. Passionate, urgent, unyielding. Precisely 120 BPM, strict 4/4 march in D minor for 24 bars. Mighty symphonic strings especially low bowed cellos, a haunting soaring simple refrain played by a section of horns over rapid agile viola ostinato, glorious overlapping bronze carillon bells and explosive military drum strikes. Beautiful acoustic cinematic mix with strong low end. Triumphant but bittersweet as the consequences become apparent. Start in full flight right on the downbeat. Continuous, no tempo changes. Looping game music. No vocals of any kind."
+    }
+  },
+  "rest": {
+    "seconds": 32,
+    "caption": {
+      "description": "Original instrumental chamber folk elegy for the workers after a long shift at the foundry. Understated and hushed game menu loop. Deeply nostalgic, humane melody played on warm bowed cello and a few resonant hammered dulcimer plucks, a distant bronze bell, a little pump organ air. In D minor, 60 BPM, very soft and sparse, gentle dynamics, spaces between phrases. Instrumental only, no human voices. Spacious natural recorded tone, no drums. Return to the starting note at the end, for a circular looping piece."
+    }
+  },
+  "iron": {
+    "seconds": 16,
+    "caption": {
+      "description": "Clean close game sound effects reel, four well isolated single sounds of heavy industrial combat. Complete separation, silent gaps. No music, no people, no voices. Intense detailed bass, physical and punchy, no sustained ambience."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 4,
+        "description": "A heavy sledgehammer swooshes through the air and slams into a huge cast iron slab with a chest rattling low boom and metallic impact, dies out into silence."
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "description": "Quick rattle as a large heavy iron chain is dragged across a metal grate then stops. Satisfying ratcheting clunk. Silence."
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "description": "Short explosive whooshing burst of roaring fire with sparks like a blast of magic, recedes quickly into silence."
+      },
+      {
+        "start": 12,
+        "end": 16,
+        "description": "A giant bronze statue crumbles, a thunderous final crash of iron debris and clattering rubble."
+      }
+    ]
+  },
+  "notes": {
+    "seconds": 16,
+    "caption": {
+      "description": "Beautiful, intimate pitched percussion instrument sample library. Single clear struck notes, one at a time, dry, round, warm bronze tone with a precise wooden mallet transient then a long, smooth, natural decay. Delicate luminous harmonics, no space noise or voices or backing music. Separated by full silence."
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 4,
+        "description": "One low D4 on a rich mellow tuned bronze temple singing bowl, hit with a wood mallet and left to sing."
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "description": "Once strike A4 on a rounded warm bronze gamelan key. Let it ring out."
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "description": "One bright high D5 chime, a tuned small brass desk bell, sparkly and magical, long ringing decay."
+      },
+      {
+        "start": 12,
+        "end": 16,
+        "description": "A single deep pitched hide drum thump followed by a single dry quiet wood block click."
+      }
+    ]
+  },
+  "storyteller": {
+    "seconds": 47,
+    "caption": {
+      "description": "One woman performs an intimate, gripping cinematic narration in the same voice from the first word through the last. Begin quietly, with genuine dismay, a natural soft-spoken confidential pace. Articulate instructions turn into a call for solidarity and a proud title. Maintain one consistent close, clean dry microphone perspective and intensity. Speak only the scripted words, with silent pauses between them.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.55,
+        "end": 3.65,
+        "text": "One shift. That's all the city owed."
+      },
+      {
+        "start": 4.25,
+        "end": 7.65,
+        "text": "Forty years later, they're still collecting."
+      },
+      {
+        "start": 9.1,
+        "end": 12.65,
+        "text": "They took the song that ends the working day."
+      },
+      {
+        "start": 14,
+        "end": 15.8,
+        "text": "Step between the rings."
+      },
+      {
+        "start": 16.6,
+        "end": 18.2,
+        "text": "Catch the hammer."
+      },
+      {
+        "start": 19.25,
+        "end": 22.45,
+        "text": "Hold it... and send it back."
+      },
+      {
+        "start": 24.4,
+        "end": 27.4,
+        "text": "Cast their blows into bells."
+      },
+      {
+        "start": 28.2,
+        "end": 31.2,
+        "text": "Teach each one when to strike."
+      },
+      {
+        "start": 32.9,
+        "end": 36.1,
+        "text": "Now take your choir to the roof."
+      },
+      {
+        "start": 37.3,
+        "end": 40.9,
+        "text": "And give the city back its time."
+      },
+      {
+        "start": 43.1,
+        "end": 45.8,
+        "text": "The Bellfounder's Debt."
+      }
+    ]
+  },
+  "appeal": {
+    "seconds": 48,
+    "caption": {
+      "description": "Original instrumental game trailer score, The Last Appeal. A labor uprising in a cavernous bronze courthouse. Fierce human acoustic chamber orchestra at a strict driving 120 BPM, D minor. Uneasy, deeply stirring, crafted and immediate, wide stereo music mix with space in the center for later narration. A striking repeated motif on tuned bronze plate bells, answered in the low cellos and hammered dulcimer. Percussion is heavy hammers on anvils, massive hide drums and little clock ticks. Dark and muscular at first then gives way to a triumphantly tender workers' theme. Distinctive angular rhythms. No voices, no singing, no EDM, no guitars. Begin clean, bloom dynamically then land the last chord with ringing natural decay.",
+      "genres": [
+        "cinematic",
+        "dark fantasy",
+        "chamber music"
+      ],
+      "instruments": [
+        "tuned bronze bells",
+        "cellos",
+        "hammered dulcimer",
+        "anvil",
+        "hide drums"
+      ]
+    },
+    "sections": [
+      {
+        "start": 0,
+        "end": 8,
+        "description": "Slow ominous bells answered by low strings and ticking, sparse and threatening"
+      },
+      {
+        "start": 8,
+        "end": 24,
+        "description": "Hammer strokes and hand drums enter with a strong 120 BPM beat, bowed cellos race, pitched bell refrain"
+      },
+      {
+        "start": 24,
+        "end": 32,
+        "description": "Drop out to chiming hammered dulcimer and three interlocking voices of bell metal, suspense builds again"
+      },
+      {
+        "start": 32,
+        "end": 44,
+        "description": "Overwhelming uplifting version of the theme over rhythmic cellos and huge drums, urgent and defiant"
+      },
+      {
+        "start": 44,
+        "end": 48,
+        "description": "One final emphatic chord then ring out to silence."
+      }
+    ]
+  },
+  "iona": {
+    "seconds": 30,
+    "caption": {
+      "description": "Game performance in five independent lines. Direct, intimate. A hard day's labor and a suppressed laugh beneath the defiance. Listen for the thought before speaking. Let the last thought soften. Speak only the scripted words. Clean, close, dry studio speech in silence. Leave clean quiet pauses between lines.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.35,
+        "end": 4.3,
+        "text": "[steady, with resolve] You can take my wages. You can't have my time."
+      },
+      {
+        "start": 5.5,
+        "end": 10.2,
+        "text": "[impressed] Hear that? His own hammer, ringing on our side."
+      },
+      {
+        "start": 11.3,
+        "end": 15.6,
+        "text": "[angry realization] No closing bell. No end to the shift."
+      },
+      {
+        "start": 17,
+        "end": 21.7,
+        "text": "[gathering courage] Then we'll play it ourselves. All the way up on the roof."
+      },
+      {
+        "start": 23,
+        "end": 28.6,
+        "text": "[relieved, finding a smile] I think I'll take the long way home. I've got the time."
+      }
+    ]
+  },
+  "clerk": {
+    "seconds": 27.5,
+    "caption": {
+      "description": "Four separate game lines from a young bookkeeper, unexpectedly on the side of the workers. A conspiratorial, urgent report to a friend. Land the discoveries with increasing conviction. Almost laughing with relief at the end. Speak only the scripted words. Clean, close, dry studio speech in silence. Leave clean quiet pauses between lines.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.5,
+        "end": 4.7,
+        "text": "[hushed] Look. Forty years of wages and we still owe one shift."
+      },
+      {
+        "start": 6.1,
+        "end": 11.8,
+        "text": "[incredulous] The court cut our song in four. Each of those giants swallowed a piece."
+      },
+      {
+        "start": 13.2,
+        "end": 19.4,
+        "text": "[urgent] Here's the trick. Until that song is played, every hour counts as the first."
+      },
+      {
+        "start": 21.1,
+        "end": 26.2,
+        "text": "[astonished] The book's gone blank. I can draw in it!"
+      }
+    ]
+  },
+  "bram": {
+    "seconds": 31,
+    "caption": {
+      "description": "Five independent dramatic game lines, close and warm, spoken to a younger friend. Slightly rough with fatigue and pride, offering practical advice. Shift from wry to rueful to delighted. Speak only the scripted words. Clean, close, dry studio speech in silence. Leave clean quiet pauses between lines.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.5,
+        "end": 5.5,
+        "text": "[wry] We borrowed one shift to build the flood wall. That was forty years ago."
+      },
+      {
+        "start": 7,
+        "end": 11.8,
+        "text": "[encouraging] Here. Cast that blow into a bell. Wear it like a shield."
+      },
+      {
+        "start": 13.3,
+        "end": 17.5,
+        "text": "[softly remembering] My wife used to whistle that bit on the way home."
+      },
+      {
+        "start": 19,
+        "end": 23.6,
+        "text": "[firmly] Get up, lass. That great lump of brass can bleed."
+      },
+      {
+        "start": 25.2,
+        "end": 30,
+        "text": "[delighted disbelief] Would you look at that. Every hammer in the city, laid down."
+      }
+    ]
+  },
+  "collector": {
+    "seconds": 24.5,
+    "caption": {
+      "description": "An antagonist in a dark fantasy courtroom. Impeccably polite, enjoying the absurdity of his own law. Clear words measured like verdicts. Start the last line as a demand, then become suddenly afraid. Speak only the scripted words. Clean, close, dry studio speech in silence. Leave clean quiet pauses between lines.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.5,
+        "end": 4.7,
+        "text": "[courteous] One shift in arrears. Shall we begin again?"
+      },
+      {
+        "start": 6,
+        "end": 10.6,
+        "text": "[self-satisfied] The contract is quite clear. Work until the closing bell."
+      },
+      {
+        "start": 12,
+        "end": 16.8,
+        "text": "[understated menace] Go on, bellfounder. Tell them when to stop."
+      },
+      {
+        "start": 18.3,
+        "end": 23.3,
+        "text": "[falters] Order. Order! Who gave you back that song?"
+      }
+    ]
+  },
+  "vigil": {
+    "seconds": 20,
+    "caption": {
+      "description": "Original ceremonial wordless choral soundtrack for a workers' uprising in an industrial city at sunset. Key of D minor. Exactly 96 beats per minute in 4/4, eight bars. Warm, humble mixed adult choir together singing long open vowels with the grain and breath of real human voices, no distinct words or language. A sustained open fifth on D and A in the lower voices, a soulful wistful melody from the upper voices sung on \"ah\", delicate bowed viola swells and a cello pulse underpinning it. Almost a cappella, resonant and noble, defiant hope with a little sadness. Slow-moving simple harmony supports the player's own live handbells. Begin and end on the same peaceful D minor chord for looping. No percussion, bells, spoken words, lyrics, extraneous noises or solo vocalist. Clean close natural stereo with a bloom of air."
+    }
+  },
+  "loaves": {
+    "seconds": 12.8,
+    "caption": {
+      "description": "Two separate lines from the same old riveter in a fantasy game with a half laugh in his deep voice. In the first, explain a boisterous annual tradition to a stranger with a warm, chuckling punchline. In the second, quietly interrupt a conversation at breakfast with the mock solemnity of a man who is still very hungry. Say only the scripted words in natural English. Clean close dry studio speech alone with a long silent pause between lines.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.4,
+        "end": 7.9,
+        "text": "[fondly] Every year we build six giants out of scrap. [amused] Just so we can knock them down again."
+      },
+      {
+        "start": 9.44,
+        "end": 12.3,
+        "text": "[dryly] Make that two loaves."
+      }
+    ]
+  },
+  "clerkagain": {
+    "seconds": 11.8,
+    "caption": {
+      "description": "We hear four dry, isolated English game lines from Kit, the young bookkeeper, who ends with a joyful exclamation. Continue with two independent sentences by the same character in the same recording session. The first is a playful aside, with a grin on his face. The second is the answer to a question about the price of breakfast. A wry and satisfied punchline. Keep the existing recording quality, pitch and delivery. Preserve all scripted words, no new sounds. Separate statements with studio silence.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.61,
+        "end": 5.95,
+        "text": "[conspiratorial] I kept one bell off the books. [smiling] Go on. Ring it."
+      },
+      {
+        "start": 7.5,
+        "end": 11.12,
+        "text": "[playful] Three cups of tea and a loaf of bread."
+      }
+    ],
+    "continues": "clerk"
+  },
+  "ionaagain": {
+    "seconds": 6.3,
+    "caption": {
+      "description": "We hear five separate lines of English dialogue from the bellfounder. Her defiant tone has softened at the end. Continue with one more spoken sentence by the same woman in the same studio. She is enjoying tea with two friends in the sunshine. An almost private joke, a warm rhetorical question with a gentle smile. Clear close speech only with room to breathe before and after it.",
+      "language": "English"
+    },
+    "transcript": [
+      {
+        "start": 0.58,
+        "end": 5.57,
+        "text": "[smiling] How much do we owe for a morning like this?"
+      }
+    ],
+    "continues": "iona"
+  },
+  "jubilee": {
+    "seconds": 48,
+    "caption": {
+      "description": "Compose an original, instrumental-only and loopable action theme for a nocturnal rooftop festival and a grueling rhythmic duel. In D minor at exactly 120 BPM, 4/4, 24 full bars. Begin on the first strong beat without delay. Absolute metronomic string pulse in eighths, a low, rolling cello ostinato and forceful orchestral bass drum under a triumphant high folk fiddle and bass trombones. Courtly arpeggios on tuned metal, real bronze bell strikes and chain accents, spacious live sound, deliberate silences between the phrases. A muscular and buoyant martial dance in the high air. At bar nine soar into a soulful legato string counterline. Elated town square celebration in the last eight bars, then turn around to the first chord without a ritardando or fade. Consistent big beat and tempo throughout. No singing, crowd, spoken words, slogans, modern drum kits or preexisting tunes."
+    }
+  }
+}

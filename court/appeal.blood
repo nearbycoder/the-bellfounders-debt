@@ -1,0 +1,172 @@
+namespace court
+
+// The workers' anniversary. One bar of life over six consecutive fights.
+// The two final opponents change places so the run ends on the rooftop call.
+priv fn cast_for(round: i32) -> i32 {
+    match round { 5 => 5, 6 => 4, _ => round - 1 }
+}
+
+@export("debt_procession")
+pub fn procession(round: i32) -> i32 {
+    if round < 1 || round > 6 { return -1 }
+    cast_for(round)
+}
+
+priv fn festival_pace(round: i32) -> i32 {
+    match round { 1 => 520, 2 => 500, 3 => 480, 4 => 460, 5 => 420, _ => 440 }
+}
+
+priv fn festival_armor(round: i32) -> i32 {
+    match round { 1 => 292, 2 => 385, 3 => 497, 4 => 614, 5 => 778, _ => 912 }
+}
+
+priv fn festival_life(oath: i32) -> i32 { if oath == 1 { 6 } else { 7 } }
+
+// These are new arrangements. The Usher leads with a quick pickup, the
+// Bailiff crosses the floor in threes, and the Notary alternates long and
+// short strokes. The last dance quotes each previous opening in order.
+priv fn parade(round: i32, note: i32) -> i32 {
+    let n = std.num.max(note, 0).to_u64()
+    match round {
+        1 => {
+            let a: [i32; 16] = [
+                231,610,411,612,232,410,611,410,
+                230,412,610,411,232,611,412,610
+            ]
+            a[n % 16]
+        },
+        2 => {
+            let a: [i32; 20] = [
+                420,421,422,612,411,620,230,412,421,611,
+                422,421,420,610,412,620,232,410,422,611
+            ]
+            a[n % 20]
+        },
+        3 => {
+            let a: [i32; 24] = [
+                232,230,611,420,230,412,421,231,
+                611,422,412,610,230,232,610,421,
+                232,411,420,230,612,422,421,611
+            ]
+            a[n % 24]
+        },
+        4 => {
+            let a: [i32; 20] = [
+                841,230,410,422,642,411,641,420,231,612,
+                640,421,230,412,641,411,842,422,232,610
+            ]
+            a[n % 20]
+        },
+        5 => {
+            let a: [i32; 28] = [
+                231,410,422,641,420,232,410,421,230,412,642,421,420,611,
+                232,230,612,422,641,230,411,421,420,642,232,412,421,610
+            ]
+            a[n % 28]
+        },
+        _ => {
+            let a: [i32; 32] = [
+                231,610,411,612,420,421,422,612,
+                232,230,611,420,841,230,410,422,
+                231,410,422,641,420,232,410,421,
+                642,230,411,420,640,232,231,612
+            ]
+            a[n % 32]
+        }
+    }
+}
+
+priv fn music_word(s: State, offset: i32) -> i32 {
+    let n = s.note + offset
+    if s.festival > 0 { return parade(s.festival, n) }
+    chart(s.judge, n, s.night)
+}
+
+// Votes are made once, at the previous victory. An interruption after
+// committing one reloads the next fight rather than presenting the vote twice.
+priv fn take_stage(mut s: State, round: i32, vote: i32) -> i32 {
+    let carried = s.clone()
+    if begin_duel(mut s, cast_for(round)) != 1 { return 0 }
+    s.festival = round
+    s.vote = vote
+    s.period = festival_pace(round)
+    s.armor = festival_armor(round)
+    s.max_armor = s.armor
+    s.life = festival_life(s.oath)
+    s.health = s.life
+    s.next = s.period * 4
+    s.cue = parade(round, 0) % 100
+    if round > 1 {
+        s.health = carried.health
+        s.unison = carried.unison
+        s.assisted = std.num.max(s.assisted, carried.assisted)
+        s.run_score = carried.run_score
+        s.run_earned = carried.run_earned
+        s.run_peals = carried.run_peals
+        s.run_perfect = carried.run_perfect
+        s.run_caught = carried.run_caught
+        if vote == 1 {
+            s.health = std.num.min(s.life, s.health + 2)
+        } else if vote == 2 {
+            s.unison = needed(s)
+        } else if vote == 3 {
+            s.health -= 1
+        }
+    }
+    1
+}
+
+@export("debt_festival")
+pub fn festival(mut s: State) -> i32 {
+    if s.cleared != 6 || districts_of(s) != 6 || count_of(s) != 4 { return 0 }
+    if s.phase != 0 && s.festival == 0 { return 0 }
+    take_stage(mut s, 1, 0)
+}
+
+@export("debt_vote")
+pub fn vote(mut s: State, choice: i32) -> i32 {
+    if s.festival < 1 || s.festival >= 6 || s.phase != 4 { return 0 }
+    if choice < 1 || choice > 3 || (choice == 3 && s.health < 2) { return 0 }
+    let round = s.festival + 1
+    take_stage(mut s, round, choice)
+}
+
+priv fn festival_win(mut s: State) {
+    if s.vote == 3 {
+        s.score += s.score / 2
+        s.award += 12
+    }
+    if s.festival == 6 { s.award += 30 }
+    s.metal = std.num.min(9999, s.metal + s.award)
+    s.run_score += s.score
+    s.run_earned += s.award
+    s.run_peals += s.peals
+    s.run_perfect += s.perfect
+    s.run_caught += s.manual
+    s.run_best = std.num.max(s.run_best, s.festival)
+    s.run_record = std.num.max(s.run_record, s.run_score)
+    if s.festival == 6 { s.run_wins = std.num.min(1000000, s.run_wins + 1) }
+}
+
+priv fn restore_festival(mut s: State) {
+    s.run_best = bound(s.run_best, 0, 6)
+    s.run_wins = bound(s.run_wins, 0, 1000000)
+    s.run_record = bound(s.run_record, 0, 100000000)
+    s.run_score = bound(s.run_score, 0, 100000000)
+    s.run_earned = bound(s.run_earned, 0, 9999)
+    s.run_peals = bound(s.run_peals, 0, 30000)
+    s.run_perfect = bound(s.run_perfect, 0, 30000)
+    s.run_caught = bound(s.run_caught, 0, 30000)
+    s.vote = bound(s.vote, 0, 3)
+    if s.cleared < 6 || districts_of(s) < 6 {
+        s.run_wins = 0
+        s.run_best = 0
+        s.run_record = 0
+    }
+    if s.festival == 0 { return }
+    if s.festival < 1 || s.festival > 6 || s.phase == 0 || districts_of(s) < 6 ||
+        count_of(s) < 4 || s.judge != cast_for(s.festival) {
+        s.festival = 0
+        s.phase = 0
+    }
+}

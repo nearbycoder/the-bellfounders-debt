@@ -1,0 +1,5 @@
+Package {
+    name: "court"
+    version: "1.0.0"
+    ffi: Ffi { symbols: ["debt_*"] }
+}

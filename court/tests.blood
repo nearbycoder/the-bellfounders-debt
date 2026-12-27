@@ -1,0 +1,381 @@
+namespace court
+
+test "the first hammer can be caught and returned one beat later" {
+    let s = State {}
+    assert start(mut s, 0) == 1
+    assert s.period == 625
+    tick(mut s, 2500)
+    input(mut s, 3)
+    assert s.perfect == 1 && s.charging == 1
+    assert s.armor == s.max_armor - 5
+    tick(mut s, 3125)
+    input(mut s, 4)
+    assert s.ripostes == 1 && s.armor == s.max_armor - 13
+    assert s.charging == 0
+}
+
+test "a dodge avoids damage but cannot pay the debt" {
+    let s = State {}
+    let _ = start(mut s, 0)
+    input(mut s, 0)
+    tick(mut s, 2900)
+    assert s.dodges == 1 && s.health == s.life
+    assert s.armor == s.max_armor
+    input(mut s, 1)
+    tick(mut s, 5400)
+    assert s.wounds == 1 && s.health == s.life - 1
+}
+
+test "the grace boundary is inclusive and changes with the setting" {
+    let s = State {}
+    let _ = start(mut s, 0)
+    options(mut s, 0, 0, 0)
+    tick(mut s, 2339)
+    input(mut s, 3)
+    assert s.signal == 8 && s.charging == 0
+    let _ = start(mut s, 0)
+    tick(mut s, 2340)
+    input(mut s, 3)
+    assert s.charging == 1
+    let _ = start(mut s, 0)
+    options(mut s, 2, 1, 1)
+    tick(mut s, 2817)
+    input(mut s, 3)
+    assert s.charging == 1 && s.assisted == 1
+}
+
+test "casting is free but a new attack must be captured first" {
+    let s = State {}
+    assert cast(mut s, 0) == 0
+    assert start(mut s, 1) == 0
+    s.cleared = 1
+    assert start(mut s, 1) == 0
+    assert cast(mut s, 0) == 1
+    assert price(s, 0) == 14
+    assert arrange(mut s, 0, 3) == 1
+    assert arrange(mut s, 1, 0) == 0
+    assert start(mut s, 1) == 1
+    assert arrange(mut s, 0, 2) == 0
+    tick(mut s, 3599)
+    assert s.forge_damage == 0
+    tick(mut s, 3600)
+    assert s.forge_damage == 3
+}
+
+test "chord, echo, bank and level caps" {
+    let s = State { cleared: 4 }
+    for i in 0i32..4i32 { assert cast(mut s, i) == 1 }
+    assert preview(s, 1) == 3
+    assert preview(s, 2) == 5
+    assert arrange(mut s, 3, 1) == 1
+    assert preview(s, 1) == 6
+    assert work(mut s, 7499) == 0
+    assert work(mut s, 1) == 1
+    assert work(mut s, 2000000000) == 48
+    assert cast(mut s, 2) == 2
+    assert cast(mut s, 2) == 3
+    assert cast(mut s, 2) == 0
+    assert s.metal == 3 && rate(s) == 6
+}
+
+test "a ward catches a missed blow once" {
+    let s = State { cleared: 2, levels: [1,1,0,0], slots: [4,1,2,3] }
+    let _ = start(mut s, 1)
+    tick(mut s, 2700)
+    assert s.wounds == 0 && s.signal == 12
+    assert s.ward_end == -1
+    tick(mut s, 4500)
+    assert s.wounds == 1 && s.signal == 6
+}
+
+test "a short hold breaks the seal and costs a life" {
+    let s = State { cleared: 3, levels: [1,1,1,0] }
+    let _ = start(mut s, 3)
+    tick(mut s, 2000)
+    input(mut s, 3)
+    assert s.charging == 4 && s.goal == 3000
+    input(mut s, 4)
+    assert s.health == s.life - 1
+}
+
+test "frame rate does not change the score when no input arrives" {
+    let s = State { cleared: 4, levels: [1,1,1,1], mercy: 1 }
+    let _ = start(mut s, 4)
+    let slow = s.clone()
+    for i in 1i32..=1000i32 { tick(mut s, i * 40) }
+    tick(mut slow, 40000)
+    assert s.signal_at == slow.signal_at && s.note == slow.note
+    assert s.forge_damage == slow.forge_damage && s.score == slow.score
+    assert s.health == slow.health && s.wounds == slow.wounds
+    assert slow.armor > 0
+}
+
+test "the rooftop call waits for the player and survives a restore" {
+    let s = State { cleared: 4, judge: 4, phase: 2, levels: [1,1,1,1] }
+    assert song(mut s) == 1
+    tick(mut s, 2900)
+    assert s.passage == 0 && s.phase == 3
+    let _ = restore(mut s)
+    assert s.period == 625
+    for i in 0i32..8i32 {
+        let due = s.next
+        let lane = s.cue % 10
+        input(mut s, lane)
+        tick(mut s, due)
+        input(mut s, 3)
+        assert s.passage == i + 1
+    }
+    assert s.phase == 4 && s.cleared == 5
+    assert start(mut s, 5) == 1
+}
+
+test "bad live state preserves the campaign without resuming a corrupt chart" {
+    let s = State { cleared: 3, phase: 1, judge: -1, metal: -4, slots: [10,-3,5,6] }
+    assert restore(mut s) == 1
+    assert s.phase == 0 && s.cleared == 3 && s.metal == 0 && s.slots[0] == 8
+    s.version = 99
+    assert restore(mut s) == 0
+    assert s.cleared == 0
+}
+
+test "indiscriminate mashing never lands a catch" {
+    let s = State {}
+    let _ = start(mut s, 0)
+    for i in 1i32..450i32 {
+        let lane = s.cue % 10
+        tick(mut s, i * 80)
+        input(mut s, lane)
+        input(mut s, 3)
+        input(mut s, 4)
+    }
+    assert s.manual == 0 && s.phase == 5
+}
+
+test "advanced voices, the encore charter, and night seals are earned" {
+    let s = State { cleared: 5, levels: [1,2,2,3] }
+    assert charter(mut s, 3) == 0
+    assert charter(mut s, 2) == 1
+    assert night_court(mut s, 1) == 0
+    assert engrave(mut s, 0, 1) == 0
+    assert engrave(mut s, 2, 1) == 1
+    assert arrange(mut s, 2, 1) == 1
+    assert preview(s, 1) == 13
+    s.cleared = 6
+    assert charter(mut s, 3) == 1
+    assert mask(s, 5) == 7
+    assert night_court(mut s, 1) == 1
+    assert start(mut s, 0) == 1
+    assert s.period < 625 && s.life < 8
+    assert forecast(s, 0) == 232
+}
+
+test "the player can take a charged catch across a reload" {
+    let s = State {}
+    let _ = start(mut s, 0)
+    tick(mut s, 2500)
+    input(mut s, 3)
+    tick(mut s, 2650)
+    assert restore(mut s) == 1 && s.charging == 1 && s.goal == 3125
+    tick(mut s, 3125)
+    input(mut s, 4)
+    assert s.ripostes == 1 && s.armor == s.max_armor - 13
+}
+
+test "a perfect catch just ahead of the bell counts as unison" {
+    let s = State { cleared: 1, levels: [1,0,0,0] }
+    let _ = start(mut s, 1)
+    assert opener(s, 1, 1) == 1 && opener(s, 1, 2) == 6 && opener(s, 1, 4) == 2
+    tick(mut s, 2340)
+    input(mut s, 3)
+    assert s.unison == 1 && s.chime_serial == 0
+    tick(mut s, 3000)
+    input(mut s, 4)
+    assert s.ripostes == 1 && s.unison == 1 && s.peals == 0
+}
+
+test "linking three voices across a hammer, release and sweep gives a peal" {
+    let s = State { cleared: 3, levels: [1,1,1,0], slots: [1,2,4,7] }
+    let _ = start(mut s, 1)
+    tick(mut s, 2400)
+    input(mut s, 3)
+    tick(mut s, 3000)
+    input(mut s, 4)
+    assert s.unison == 2
+    input(mut s, 0)
+    tick(mut s, 4300)
+    assert s.unison == 3 && s.dodges == 1
+    tick(mut s, 6000)
+    input(mut s, 3)
+    tick(mut s, 6600)
+    input(mut s, 4)
+    assert s.unison == 0 && s.peals == 1 && s.peal_power == 7
+}
+
+test "night districts change the fork without a duplicate unlock" {
+    let s = State { cleared: 6, night: 1, levels: [3,3,3,3] }
+    assert tune(mut s, 1) == 0
+    let _ = start(mut s, 1)
+    win(mut s)
+    assert s.new_tuning == 1 && districts_of(s) == 1
+    bench(mut s)
+    assert tune(mut s, 1) == 1 && needed(s) == 2
+    let _ = start(mut s, 1)
+    win(mut s)
+    assert s.new_tuning == 0 && districts_of(s) == 1
+    bench(mut s)
+    assert tune(mut s, 2) == 0
+    s.seals = [1,1,1,1,1,1]
+    assert tune(mut s, 3) == 1 && needed(s) == 5 && peal(s, 3) == 48
+}
+
+test "the festival needs every district, carries damage and records one vote" {
+    let s = State { cleared: 6, levels: [3,3,3,3], night: 1, seals: [2,2,3,1,0,3] }
+    assert festival(mut s) == 0
+    s.seals[4] = 1
+    assert festival(mut s) == 1
+    assert s.festival == 1 && s.judge == 0 && s.cue == 31 && s.period == 520
+    assert vote(mut s, 3) == 0
+    s.health = 2
+    win(mut s)
+    let first_score = s.run_score
+    assert s.run_best == 1 && s.run_earned == s.award && first_score > 0
+    assert vote(mut s, 3) == 1 && s.health == 1 && s.judge == 1
+    assert vote(mut s, 1) == 0
+    tick(mut s, 500)
+    assert restore(mut s) == 1 && s.festival == 2 && s.period == 500
+    assert s.health == 1 && s.vote == 3
+    win(mut s)
+    assert s.score == 2475 && s.award == 22 && s.run_score == first_score + 2475
+    assert vote(mut s, 3) == 0
+    assert vote(mut s, 1) == 1 && s.health == 3
+    win(mut s)
+    assert vote(mut s, 2) == 1 && s.unison == 3
+    let power = harmony(mut s, 3000, 1)
+    assert power == 32 && s.peals == 1
+    s.unison = 3
+    assert harmony(mut s, 1000, 1) == 16
+    win(mut s)
+    assert vote(mut s, 1) == 1 && s.health == 5 && s.judge == 5
+    win(mut s)
+    assert vote(mut s, 1) == 1 && s.health == 7 && s.judge == 4
+    assert s.festival == 6 && s.armor == 912
+    assert restore(mut s) == 1 && s.festival == 6 && s.max_armor == 912
+    win(mut s)
+    assert vote(mut s, 1) == 0 && s.run_wins == 1 && s.run_best == 6
+    assert s.run_peals == 2 && s.run_record == s.run_score
+    assert s.records[0] == 0 && s.medals[0] == 0 && s.seals[0] == 2
+    let record = s.run_record
+    bench(mut s)
+    assert festival(mut s) == 1 && s.run_score == 0 && s.run_record == record
+    bench(mut s)
+    assert start(mut s, 1) == 1 && s.festival == 0 && s.run_wins == 1
+}
+
+test "festival phrases give the player time to finish each gesture" {
+    for i in 1i32..=6i32 {
+        for n in 0i32..100i32 {
+            let code = parade(i, n)
+            let kind = code / 10 % 10
+            assert code % 10 < 3 && kind >= 1 && kind <= 4
+            assert code % 200 < 100
+            if kind == 4 { assert code / 100 >= 6 }
+            if kind == 1 { assert code / 100 >= 4 }
+            if kind == 3 { assert code / 100 == 2 }
+        }
+    }
+}
+
+test "a capped forge only reports metal actually delivered" {
+    let s = State { cleared: 1, levels: [1,0,0,0], metal: 9998 }
+    assert work(mut s, 90000) == 1 && s.metal == 9999
+    assert work(mut s, 30000) == 0 && s.metal == 9999
+}
+
+test "invalid closing songs return to the court without losing progress" {
+    let s = State { cleared: 1, levels: [2,0,0,0], metal: 49, phase: 3, judge: 1 }
+    assert restore(mut s) == 1 && s.phase == 0
+    assert s.levels[0] == 2 && s.cleared == 1 && s.metal == 49
+}
+
+test "inlays cost once, keep a single lead and trigger between written beats" {
+    let s = State { cleared: 4, levels: [5,5,5,4], slots: [7,7,7,7], metal: 71 }
+    assert inlay(mut s, -1) == 0 && inlay(mut s, 4) == 0
+    assert inlay(mut s, 3) == 0 && inlay(mut s, 0) == 0
+    s.metal = 300
+    assert inlay(mut s, 0) == 1 && s.lead == 1 && s.metal == 228
+    assert start(mut s, 1) == 1
+    assert inlay(mut s, 1) == 0
+    tick(mut s, 2340)
+    input(mut s, 3)
+    assert s.answer_beat == 5 && answer_at(s, 5) == 1 && mask_of(s, 2) == 0
+    assert restore(mut s) == 1 && s.answer_beat == 5
+    tick(mut s, 3000)
+    assert s.chime == 1 && s.chime_power == 11 && s.answers == 1
+    input(mut s, 4)
+    assert s.unison == 1
+    bench(mut s)
+    assert inlay(mut s, 1) == 1 && s.lead == 2 && s.metal == 156
+    assert inlay(mut s, 0) == 1 && s.lead == 1 && s.metal == 156
+    assert inlay(mut s, 0) == 1 && s.lead == 0 && s.metal == 156
+}
+
+test "a Tread reply after a sweep can guard the next hit" {
+    let s = State { cleared: 4, levels: [5,5,5,5], slots: [7,7,7,7], metal: 72 }
+    assert inlay(mut s, 1) == 1
+    assert start(mut s, 1) == 1
+    input(mut s, 0)
+    tick(mut s, 4251)
+    assert s.answer_beat == 8 && s.answers == 0
+    tick(mut s, 4800)
+    assert s.chime == 2 && s.chime_power == 12 && s.ward_end == 6600
+    tick(mut s, 6200)
+    assert s.wounds == 0 && s.signal == 12
+}
+
+test "Braid answers perfect pickups and Vesper answers a two-beat release" {
+    let s = State { cleared: 4, levels: [5,5,5,5], slots: [7,7,7,7], metal: 144 }
+    assert inlay(mut s, 2) == 1 && start(mut s, 2) == 1
+    tick(mut s, 3640)
+    input(mut s, 3)
+    assert s.answer_beat == 8
+    tick(mut s, 4160)
+    assert s.chime == 4 && s.chime_power == 16
+    bench(mut s)
+    assert inlay(mut s, 3) == 1 && start(mut s, 3) == 1
+    tick(mut s, 2000)
+    input(mut s, 3)
+    assert s.answer_beat == 0
+    tick(mut s, 3000)
+    input(mut s, 4)
+    tick(mut s, 3500)
+    assert s.chime == 8 && s.chime_power == 22 && s.answers == 1
+}
+
+test "the festival bench forecasts its own entrance" {
+    let s = State { cleared: 6, night: 1 }
+    assert opener(s, 6, 1) == 3 && opener(s, 6, 2) == 1
+    assert opener(s, 6, 3) == 6 && opener(s, 6, 4) == 0 && opener(s, 6, 5) == 1
+}
+
+test "scorebook recalls only earned choices and never refunds or uncasts" {
+    let s = State { cleared: 2, levels: [2,1,0,0], slots: [6,8,2,7], metal: 87, engraving: [1,0,0,0] }
+    assert read_score(mut s, 2) == 0
+    assert write_score(mut s, -1) == 0 && write_score(mut s, 3) == 0
+    assert write_score(mut s, 1) == 1 && s.pages[4] == 16 && s.pages[5] == 8
+    assert start(mut s, 1) == 1 && read_score(mut s, 1) == 0
+    bench(mut s)
+    assert arrange(mut s, 0, 3) == 1 && engrave(mut s, 0, 0) == 1
+    assert cast(mut s, 1) == 2 && s.metal == 73
+    s.cleared = 3
+    assert cast(mut s, 2) == 1 && arrange(mut s, 2, 1) == 1
+    assert restore(mut s) == 1
+    assert read_score(mut s, 1) == 1
+    assert s.slots[0] == 6 && s.engraving[0] == 1 && s.slots[2] == 1
+    assert s.levels[1] == 2 && s.levels[2] == 1 && s.metal == 73 && s.cleared == 3
+    s.pages[4] = 9999
+    s.page_tuning[1] = 3
+    s.page_charter[1] = 4
+    s.page_lead[1] = 3
+    assert restore(mut s) == 1
+    assert s.page_tuning[1] == 0 && s.page_charter[1] == 0 && s.page_lead[1] == 0 && s.pages[4] == 0
+}

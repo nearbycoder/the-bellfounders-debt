@@ -1,0 +1,254 @@
+namespace court
+
+// The save and the live simulation share one C layout. All fields are signed
+// 32-bit words. The browser binds these names at build time, without a second
+// hand-maintained schema. All times below are integer score milliseconds.
+@repr(C)
+pub struct State {
+    version: i32 = 1
+    cleared: i32 = 0
+    metal: i32 = 0
+    heat: i32 = 0
+    levels: [i32; 4] = [0,0,0,0]
+    slots: [i32; 4] = [1,5,2,7]
+    records: [i32; 6] = [0,0,0,0,0,0]
+    medals: [i32; 6] = [0,0,0,0,0,0]
+    victories: [i32; 6] = [0,0,0,0,0,0]
+    lifetime: i32 = 0
+    total_bells: i32 = 0
+    engraving: [i32; 4] = [0,0,0,0]
+    oath: i32 = 0
+    night: i32 = 0
+    seals: [i32; 6] = [0,0,0,0,0,0]
+    tuning: i32 = 0
+    last_notice: i32 = 0
+    precision: i32 = 1
+    follow: i32 = 0
+    mercy: i32 = 0
+
+    // A bout. 0 bench, 1 duel, 2 call to strike, 3 song, 4 won, 5 fallen.
+    phase: i32 = 0
+    judge: i32 = 0
+    at: i32 = 0
+    period: i32 = 625
+    lane: i32 = 1
+    health: i32 = 7
+    life: i32 = 7
+    armor: i32 = 0
+    max_armor: i32 = 0
+    next: i32 = 2500
+    note: i32 = 0
+    cue: i32 = 11
+    beat: i32 = -1
+    charging: i32 = 0
+    goal: i32 = 0
+    caught_at: i32 = 0
+    block_until: i32 = 0
+    ward_end: i32 = -1
+    lift_end: i32 = -1
+    prior_chime: i32 = -1
+    forge_damage: i32 = 0
+    edge_end: i32 = -1
+    step_end: i32 = -1
+    mend_at: i32 = 0
+    strain: i32 = 0
+    focus: i32 = 0
+    streak: i32 = 0
+    longest: i32 = 0
+    score: i32 = 0
+    grade: i32 = 0
+    manual: i32 = 0
+    perfect: i32 = 0
+    slips: i32 = 0
+    dodges: i32 = 0
+    wounds: i32 = 0
+    ripostes: i32 = 0
+    award: i32 = 0
+    passage: i32 = 0
+    assisted: i32 = 0
+    fresh: i32 = 0
+    // Event counters let the host observe outcomes even across a frame skip.
+    signal: i32 = 0
+    serial: i32 = 0
+    signal_at: i32 = -10000
+    signal_value: i32 = 0
+    signal_lane: i32 = 1
+    last_due: i32 = -10000
+    last_cue: i32 = 11
+    chime: i32 = 0
+    chime_at: i32 = -10000
+    chime_power: i32 = 0
+    chime_serial: i32 = 0
+    unison: i32 = 0
+    peals: i32 = 0
+    peal_at: i32 = -10000
+    peal_power: i32 = 0
+    new_tuning: i32 = 0
+
+    // Optional festival. Permanent records are independent of day/night ranks.
+    festival: i32 = 0
+    vote: i32 = 0
+    run_score: i32 = 0
+    run_earned: i32 = 0
+    run_peals: i32 = 0
+    run_perfect: i32 = 0
+    run_caught: i32 = 0
+    run_record: i32 = 0
+    run_best: i32 = 0
+    run_wins: i32 = 0
+
+    // A level-five bell can answer a gesture one beat later. The lead uses
+    // one-based numbering so an older save naturally starts with no lead.
+    inlaid: [i32; 4] = [0,0,0,0]
+    lead: i32 = 0
+    answer_beat: i32 = 0
+    answers: i32 = 0
+    pages: [i32; 12] = [0,0,0,0,0,0,0,0,0,0,0,0]
+    page_charter: [i32; 3] = [0,0,0]
+    page_tuning: [i32; 3] = [0,0,0]
+    page_lead: [i32; 3] = [0,0,0]
+}
+
+@export("debt_init")
+pub fn init(mut s: State) { s = State {} }
+
+priv fn bound(x: i32, low: i32, high: i32) -> i32 { std.num.clamp(x, low, high) }
+
+@export("debt_options")
+pub fn options(mut s: State, grace: i32, step: i32, safety: i32) {
+    s.precision = bound(grace, 0, 2)
+    s.follow = bound(step, 0, 1)
+    s.mercy = bound(safety, 0, 1)
+    if s.follow + s.mercy > 0 { s.assisted = 1 }
+}
+
+@export("debt_window")
+pub fn window(s: State) -> i32 { window_of(s) }
+
+priv fn window_of(s: State) -> i32 {
+    let base: i32 = match s.precision { 0 => 95, 2 => 252, _ => 165 }
+    if s.phase == 3 { return std.num.max(base, 224) }
+    if s.cleared >= 5 && s.oath == 2 { base += 40 }
+    if s.night == 1 || s.festival != 0 { base = base * 4 / 5 }
+    if s.judge == 0 && s.festival == 0 { return base + 65 }
+    if s.cue / 10 == 3 { return std.num.min(base, s.period * 45 / 100) }
+    base
+}
+
+// A restored state is untrusted. The campaign can be recovered independently
+// of a corrupt live bout. No value from storage is used as an unchecked index.
+@export("debt_restore")
+pub fn restore(mut s: State) -> i32 {
+    if s.version != 1 {
+        s = State {}
+        return 0
+    }
+    s.cleared = bound(s.cleared, 0, 6)
+    s.metal = bound(s.metal, 0, 9999)
+    s.heat = bound(s.heat, 0, 29999)
+    s.lifetime = bound(s.lifetime, 0, 100000000)
+    s.total_bells = bound(s.total_bells, 0, 100000000)
+    s.oath = if s.cleared == 6 { bound(s.oath, 0, 3) } else if s.cleared == 5 { bound(s.oath, 0, 2) } else { 0 }
+    s.night = if s.cleared == 6 { bound(s.night, 0, 1) } else { 0 }
+    s.last_notice = bound(s.last_notice, 0, 6)
+    for i in 0u64..6u64 {
+        s.seals[i] = if s.cleared == 6 { bound(s.seals[i], 0, 3) } else { 0 }
+        s.records[i] = bound(s.records[i], 0, 50000000)
+        s.medals[i] = bound(s.medals[i], 0, 3)
+        s.victories[i] = bound(s.victories[i], 0, 1000000)
+        if i < 4 {
+            s.levels[i] = if i.to_i32() >= s.cleared { 0 } else { bound(s.levels[i], 0, 5) }
+            s.engraving[i] = if s.levels[i] < 2 { 0 } else { bound(s.engraving[i], 0, 1) }
+            s.slots[i] = bound(s.slots[i], 1, 8)
+            s.inlaid[i] = if s.levels[i] == 5 { bound(s.inlaid[i], 0, 1) } else { 0 }
+        }
+    }
+    if s.lead < 1 || s.lead > 4 || s.inlaid[(s.lead - 1).to_u64()] == 0 { s.lead = 0 }
+    s.answers = bound(s.answers, 0, 5000)
+    restore_scores(mut s)
+    if s.phase != 1 || s.lead == 0 || s.answer_beat < 5 || s.answer_beat > 5000 { s.answer_beat = 0 }
+    s.precision = bound(s.precision, 0, 2)
+    s.follow = bound(s.follow, 0, 1)
+    s.mercy = bound(s.mercy, 0, 1)
+    if !unlocked(s, s.tuning) { s.tuning = 0 }
+    s.new_tuning = bound(s.new_tuning, 0, 3)
+    s.unison = bound(s.unison, 0, needed(s))
+    s.peals = bound(s.peals, 0, 5000)
+    s.peal_at = -10000
+    s.peal_power = 0
+    restore_festival(mut s)
+    if s.phase < 1 || s.phase > 5 || s.judge < 0 || s.judge > 5 || s.judge > s.cleared {
+        s.festival = 0
+        s.phase = 0
+        s.judge = 0
+        return 1
+    }
+    // Keep earned bells even if a partial write describes an impossible
+    // battle, such as a closing song in a lower court or a dead combatant.
+    if count_of(s) < std.num.min(s.judge, 4) ||
+        (s.phase != 5 && s.health == 0) || (s.phase == 1 && s.armor == 0) ||
+        ((s.phase == 2 || s.phase == 3) && (s.judge != 4 || s.armor != 0)) ||
+        (s.phase == 3 && s.passage == 8) || (s.phase == 4 && s.judge >= s.cleared) {
+        bench(mut s)
+        return 1
+    }
+    if s.note < 0 || s.note > 3000 || s.at < 0 || s.at > 1800000 ||
+        s.next < s.at - 500 || s.next > s.at + 5200 || s.beat < -1 || s.beat > 5000 ||
+        s.lane < 0 || s.lane > 2 || s.passage < 0 || s.passage > 8 ||
+        s.health < 0 || s.health > 12 || s.armor < 0 || s.armor > 1200 ||
+        s.charging < 0 || s.charging > 4 || s.goal < 0 || s.goal > 1810000 {
+        s.festival = 0
+        s.phase = 0
+        return 1
+    }
+    s.period = if s.phase == 3 { 625 } else if s.festival > 0 { festival_pace(s.festival) } else { pace(s.judge, s.night) }
+    s.cue = if s.phase == 3 { refrain_of(s.passage) } else { music_word(s, 0) % 100 }
+    s.beat = s.at / s.period
+    if s.answer_beat > s.beat + 2 { s.answer_beat = 0 }
+    s.life = lives(s.judge, s.night, s.cleared, s.oath)
+    s.max_armor = plating(s.judge, s.night)
+    if s.festival > 0 {
+        s.life = festival_life(s.oath)
+        s.max_armor = festival_armor(s.festival)
+    }
+    s.armor = bound(s.armor, 0, s.max_armor)
+    s.health = bound(s.health, 0, s.life)
+    // Re-grip the fork during the host's count-in, even after a reload.
+    if (s.charging != 1 && s.charging != 4) || s.phase != 1 ||
+        s.goal < s.at - 400 || s.goal > s.at + s.period * 3 {
+        s.charging = 0
+    }
+    s.caught_at = bound(s.caught_at, 0, s.at)
+    s.strain = bound(s.strain, 0, 2)
+    s.fresh = bound(s.fresh, 0, 1)
+    s.assisted = bound(s.assisted, 0, 1)
+    s.edge_end = bound(s.edge_end, -1, s.at + 3000)
+    s.step_end = bound(s.step_end, -1, s.at + 3000)
+    s.mend_at = bound(s.mend_at, 0, 5000)
+    s.ward_end = bound(s.ward_end, -1, s.at + 3000)
+    s.lift_end = bound(s.lift_end, -1, s.at + 3000)
+    s.prior_chime = bound(s.prior_chime, -1, s.beat)
+    s.block_until = bound(s.block_until, 0, s.next + 400)
+    s.last_due = bound(s.last_due, -10000, s.at + 500)
+    if s.last_cue < 10 || s.last_cue > 52 || s.last_cue % 10 > 2 { s.last_cue = 11 }
+    s.streak = bound(s.streak, 0, 5000)
+    s.longest = bound(s.longest, 0, 5000)
+    s.slips = bound(s.slips, 0, 5000)
+    s.wounds = bound(s.wounds, 0, 5000)
+    s.manual = bound(s.manual, 0, 5000)
+    s.perfect = bound(s.perfect, 0, 5000)
+    s.ripostes = bound(s.ripostes, 0, 5000)
+    s.dodges = bound(s.dodges, 0, 5000)
+    s.forge_damage = bound(s.forge_damage, 0, 5000)
+    s.focus = bound(s.focus, 0, 11)
+    s.score = bound(s.score, 0, 50000000)
+    s.serial = 0
+    s.chime_serial = 0
+    s.signal_at = -10000
+    s.signal = 0
+    s.chime = 0
+    s.chime_at = -10000
+    s.award = bound(s.award, 0, 9999)
+    s.grade = bound(s.grade, 0, 3)
+    return 1
+}

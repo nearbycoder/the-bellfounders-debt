@@ -1,0 +1,346 @@
+namespace court
+
+// Events are short-lived presentation hints. No animation or wall clock can
+// decide the result of an exchange. Hosts should compare serial numbers.
+priv fn notice(mut s: State, id: i32, value: i32) {
+    s.signal = id
+    s.signal_at = s.at
+    s.signal_value = value
+    s.signal_lane = s.lane
+    s.serial += 1
+}
+
+@export("debt_bench")
+pub fn bench(mut s: State) {
+    s.phase = 0
+    s.festival = 0
+    s.vote = 0
+    s.charging = 0
+    s.answer_beat = 0
+}
+
+@export("debt_start")
+pub fn start(mut s: State, judge: i32) -> i32 { begin_duel(mut s, judge) }
+
+priv fn begin_duel(mut s: State, judge: i32) -> i32 {
+    if judge < 0 || judge > 5 || judge > s.cleared { return 0 }
+    if count_of(s) < std.num.min(judge, 4) { return 0 }
+    let armor = plating(judge, s.night)
+    let health = lives(judge, s.night, s.cleared, s.oath)
+    let period = pace(judge, s.night)
+    let clean = State {
+        cleared: s.cleared, metal: s.metal, heat: s.heat, levels: s.levels, slots: s.slots,
+        engraving: s.engraving, oath: s.oath, night: s.night, seals: s.seals, tuning: s.tuning,
+        inlaid: s.inlaid, lead: s.lead,
+        pages: s.pages, page_charter: s.page_charter, page_tuning: s.page_tuning, page_lead: s.page_lead,
+        records: s.records, medals: s.medals, victories: s.victories,
+        run_record: s.run_record, run_best: s.run_best, run_wins: s.run_wins,
+        lifetime: s.lifetime, total_bells: s.total_bells, last_notice: s.last_notice,
+        precision: s.precision, follow: s.follow, mercy: s.mercy,
+        phase: 1, judge, period, health, life: health, armor, max_armor: armor,
+        next: period * 4, cue: chart(judge, 0, s.night) % 100,
+        assisted: if s.follow + s.mercy > 0 { 1 } else { 0 }
+    }
+    s = clean
+    1
+}
+
+priv fn win(mut s: State) {
+    s.phase = 4
+    s.charging = 0
+    let i = s.judge.to_u64()
+    let rank: i32 = if s.wounds == 0 && s.slips == 0 && s.perfect * 2 >= s.manual {
+        3
+    } else if s.wounds < 3 && s.slips <= s.manual / 2 { 2 } else { 1 }
+    s.grade = rank
+    s.fresh = if s.cleared == s.judge { 1 } else { 0 }
+    s.cleared = std.num.max(s.cleared, s.judge + 1)
+    s.award = 4 + 2 * rank + s.manual / 2 + s.fresh * 10 + s.peals * 2
+    s.score += s.health * 150 + rank * 500
+    if s.festival > 0 {
+        festival_win(mut s)
+        return
+    }
+    s.victories[i] = std.num.min(1000000, s.victories[i] + 1)
+    if s.night == 1 {
+        s.award += 12
+        if s.seals[i] == 0 {
+            s.new_tuning = match districts_of(s) + 1 { 1 => 1, 3 => 2, 6 => 3, _ => 0 }
+        }
+        s.seals[i] = std.num.max(s.seals[i], rank)
+    } else { s.medals[i] = std.num.max(s.medals[i], rank) }
+    s.records[i] = std.num.max(s.records[i], s.score)
+    s.metal = std.num.min(9999, s.metal + s.award)
+}
+
+// A finishing blow is always the player's. The Collector alone refuses to
+// yield until the workers have performed all eight notes of their song.
+priv fn strike(mut s: State, amount: i32) {
+    let damage = std.num.min(s.armor, amount)
+    s.armor -= damage
+    s.score += damage * (25 + std.num.min(s.streak, 12))
+    if s.armor == 0 {
+        s.charging = 0
+        if s.judge == 4 {
+            s.phase = 2
+        } else {
+            win(mut s)
+        }
+    }
+}
+
+priv fn hurt(mut s: State) {
+    s.streak = 0
+    s.slips += 1
+    s.focus = 0
+    s.charging = 0
+    if s.ward_end >= s.at {
+        s.ward_end = -1
+        notice(mut s, 12, 0)
+        return
+    }
+    s.wounds += 1
+    if s.tuning == 3 { s.unison = 0 }
+    s.health = std.num.max(s.mercy, s.health - 1)
+    notice(mut s, 6, 1)
+    if s.health == 0 {
+        s.phase = 5
+        s.award = std.num.min(8, s.manual / 2)
+        s.metal = std.num.min(9999, s.metal + s.award)
+    }
+}
+
+priv fn advance(mut s: State) {
+    s.strain = 0
+    s.last_due = s.next
+    s.last_cue = s.cue
+    if s.phase == 3 {
+        s.next += s.period * 2
+        s.cue = refrain_of(s.passage)
+    } else {
+        let step = music_word(s, 0) / 100
+        s.next += step * s.period / 2
+        s.note += 1
+        s.cue = music_word(s, 0) % 100
+    }
+}
+
+priv fn streak_up(mut s: State) {
+    s.streak += 1
+    s.longest = std.num.max(s.longest, s.streak)
+}
+
+priv fn let_go(mut s: State, automatic: bool) {
+    if s.charging == 0 || s.phase != 1 { return }
+    let sealed = s.charging == 4
+    s.charging = 0
+    let early = s.goal - s.at
+    let wide = window_of(s)
+    if sealed && early > wide {
+        hurt(mut s)
+        return
+    }
+    let full = !automatic && early >= -wide && early <= wide
+    let bloom = s.lift_end >= s.at
+    let damage: i32 = if full {
+        s.ripostes += 1
+        if sealed { 13 } else { 8 }
+    } else if s.at - s.caught_at > s.period / 2 { 4 } else { 2 }
+    if bloom { damage += 3 + s.levels[3] }
+    if full {
+        s.score += 100
+        damage += std.num.min(3, s.streak / 4)
+        if s.cleared >= 5 && s.oath == 1 { damage += 5 }
+        damage += harmony(mut s, s.goal, 1)
+        if sealed { answer(mut s, 4, s.goal) }
+    }
+    notice(mut s, if full { 4 } else { 5 }, damage)
+    strike(mut s, damage)
+}
+
+// Two premature attempts at one hammer throw the fork out of tune. One
+// mistake can always be corrected. Wrong lanes and sweeps use the same rule.
+priv fn strain_fork(mut s: State, hint: i32, value: i32) {
+    notice(mut s, hint, value)
+    if s.phase != 1 { return }
+    s.strain += 1
+    if s.strain >= 2 {
+        s.block_until = s.next + window_of(s) + 1
+        notice(mut s, 15, 0)
+    }
+}
+
+priv fn catch_blow(mut s: State) {
+    let gesture = s.cue / 10
+    let delta = s.next - s.at
+    let wide = window_of(s)
+    if delta > wide {
+        strain_fork(mut s, 8, delta)
+        return
+    }
+    if gesture == 2 {
+        strain_fork(mut s, 10, s.cue % 10)
+        return
+    }
+    if s.lane != s.cue % 10 {
+        strain_fork(mut s, 9, s.cue % 10)
+        return
+    }
+    let inner = if s.judge == 0 { 102i32 } else { 75i32 }
+    let perfect = delta >= -inner && delta <= inner
+    s.manual += 1
+    streak_up(mut s)
+    if perfect { s.perfect += 1 }
+    s.lifetime = std.num.min(100000000, s.lifetime + 1)
+    if gesture == 5 {
+        s.passage += 1
+        s.score += if perfect { 320 } else { 180 }
+        notice(mut s, 13, s.passage)
+        advance(mut s)
+        if s.passage == 8 { win(mut s) }
+        return
+    }
+    let damage = (if perfect { 5i32 } else { 3i32 }) + s.focus
+    s.focus = 0
+    if perfect && s.edge_end >= s.at { damage += 4 + s.levels[0] }
+    if perfect {
+        damage += harmony(mut s, s.next, 0)
+        if gesture == 1 || gesture == 3 { answer(mut s, gesture, s.next) }
+    }
+    if gesture == 3 {
+        notice(mut s, 11, damage)
+    } else {
+        s.charging = gesture
+        s.caught_at = s.at
+        s.goal = s.next + s.period * (if gesture == 4 { 2 } else { 1 })
+        notice(mut s, if perfect { 1 } else { 2 }, damage)
+    }
+    advance(mut s)
+    strike(mut s, damage)
+}
+
+@export("debt_input")
+pub fn input(mut s: State, key: i32) {
+    if s.phase != 1 && s.phase != 3 { return }
+    if key >= 0 && key <= 2 {
+        s.lane = key
+    } else if key == 3 && s.charging == 0 && s.at >= s.block_until {
+        s.block_until = s.at + 105
+        catch_blow(mut s)
+    } else if key == 4 {
+        let_go(mut s, false)
+    }
+}
+
+priv fn expire(mut s: State) {
+    let same = s.lane == s.cue % 10
+    let gesture = s.cue / 10
+    if gesture == 2 {
+        if same {
+            streak_up(mut s)
+            s.dodges += 1
+            s.focus = std.num.min(3, s.focus + 2)
+            s.score += 160
+            if s.step_end >= s.at { s.focus = 6 + s.levels[1] }
+            let _ = harmony(mut s, s.next, 2)
+            answer(mut s, 2, s.next)
+            notice(mut s, 3, s.focus)
+        } else { hurt(mut s) }
+    } else if gesture == 5 {
+        // Missed notes wait. A victory in combat cannot be undone on the roof.
+        s.slips += 1
+        notice(mut s, 14, s.passage)
+    } else if same { hurt(mut s) }
+    else {
+        s.streak = 0
+        s.dodges += 1
+        s.slips += 1
+        notice(mut s, 7, 0)
+    }
+    advance(mut s)
+}
+
+priv fn update(mut s: State) {
+    let beat = s.at / s.period
+    if beat > s.beat {
+        s.beat = beat
+        chime(mut s, beat)
+    }
+    if s.charging != 0 && s.at > s.goal + window_of(s) {
+        let_go(mut s, true)
+        if s.phase != 1 { return }
+    }
+    if s.follow == 1 && s.next - s.at <= s.period * 2 / 3 {
+        s.lane = s.cue % 10
+    }
+    let allowance = if s.cue / 10 == 2 { 50i32 } else { window_of(s) }
+    if s.at > s.next + allowance { expire(mut s) }
+}
+
+// Advance against an absolute score clock. Resolve beat and expiry boundaries
+// exactly, so dropped animation frames cannot change their ordering.
+@export("debt_tick")
+pub fn tick(mut s: State, until: i32) {
+    let stop = std.num.min(until, 1800000)
+    while s.at < stop && (s.phase == 1 || s.phase == 3) {
+        let margin = if s.cue / 10 == 2 { 50i32 } else { window_of(s) }
+        let deadline = std.num.min(s.next + margin + 1, (s.beat + 1) * s.period)
+        if s.charging != 0 {
+            deadline = std.num.min(deadline, s.goal + window_of(s) + 1)
+        }
+        s.at = std.num.min(stop, std.num.max(s.at + 1, deadline))
+        update(mut s)
+    }
+    // Fold long, undisturbed practice sessions back by a whole number of
+    // eight-beat measures rather than imposing a timeout on assisted play.
+    if s.at >= 1800000 && (s.phase == 1 || s.phase == 3) {
+        let bars = 2000i32
+        let span = s.period * bars
+        s.at -= span
+        s.next -= span
+        s.goal = std.num.max(0, s.goal - span)
+        s.caught_at = std.num.max(0, s.caught_at - span)
+        s.block_until = 0
+        s.step_end = std.num.max(-1, s.step_end - span)
+        s.edge_end = std.num.max(-1, s.edge_end - span)
+        s.ward_end = std.num.max(-1, s.ward_end - span)
+        s.lift_end = std.num.max(-1, s.lift_end - span)
+        s.beat -= bars
+        s.prior_chime = std.num.max(-1, s.prior_chime - bars)
+        s.answer_beat = std.num.max(0, s.answer_beat - bars)
+        s.last_due -= span
+        s.signal_at = -10000
+        s.chime_at = -10000
+    }
+}
+
+@export("debt_song")
+pub fn song(mut s: State) -> i32 {
+    if s.phase != 2 || s.judge != 4 { return 0 }
+    s.phase = 3
+    s.period = 625
+    s.at = 0
+    s.next = 2500
+    s.note = 0
+    s.beat = -1
+    s.goal = 0
+    s.block_until = 0
+    s.ward_end = -1
+    s.lift_end = -1
+    s.edge_end = -1
+    s.step_end = -1
+    s.focus = 0
+    s.strain = 0
+    s.prior_chime = -1
+    s.answer_beat = 0
+    s.unison = 0
+    s.peal_at = -10000
+    s.last_due = -10000
+    s.signal_at = -10000
+    s.signal = 0
+    s.chime_at = -10000
+    s.chime = 0
+    s.lane = 1
+    s.cue = refrain_of(0)
+    1
+}

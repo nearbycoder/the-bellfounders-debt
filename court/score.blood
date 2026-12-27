@@ -1,0 +1,115 @@
+namespace court
+
+// Each signed word is a little piece of choreography.
+// Hundreds are the gap to the following note in eighths. Tens select the
+// gesture. Units are the ring, numbered from the molten centre outwards.
+// 1 — hammer (catch), 2 — sweeping blade (reach the one safe lane),
+// 3 — first of a double (a quick catch with no hold), 4 — sealed writ
+// (hold for two beats), 5 — the workers' closing call.
+@export("debt_script")
+pub fn script(judge: i32, note: i32) -> i32 { script_of(judge, note) }
+
+priv fn script_of(judge: i32, note: i32) -> i32 {
+    let n = std.num.max(0, note).to_u64()
+    match judge {
+        0 => {
+            let usher: [i32; 12] = [
+                811,811,810,812,611,612,
+                610,611,610,612,811,811
+            ]
+            usher[n % 12]
+        },
+        1 => {
+            let bailiff: [i32; 16] = [
+                611,620,610,622,612,421,611,620,
+                612,421,420,610,611,422,412,621
+            ]
+            bailiff[n % 16]
+        },
+        2 => {
+            let assayer: [i32; 20] = [
+                611,231,611,420,230,610,412,232,611,621,
+                230,612,421,411,232,612,420,421,231,610
+            ]
+            assayer[n % 20]
+        },
+        3 => {
+            let notary: [i32; 20] = [
+                841,620,610,842,421,231,611,420,840,612,
+                232,611,422,842,410,420,841,421,230,611
+            ]
+            notary[n % 20]
+        },
+        4 => {
+            let collector: [i32; 24] = [
+                611,420,230,611,422,842,420,410,
+                231,612,421,411,840,422,232,611,
+                420,821,841,230,610,412,842,421
+            ]
+            collector[n % 24]
+        },
+        _ => {
+            let encore: [i32; 32] = [
+                231,412,420,640,421,232,410,421,
+                230,411,642,422,420,231,410,412,
+                420,641,232,411,421,420,230,412,
+                641,421,230,411,642,420,232,611
+            ]
+            encore[n % 32]
+        }
+    }
+}
+
+@export("debt_refrain")
+pub fn refrain(index: i32) -> i32 { refrain_of(index) }
+
+priv fn refrain_of(index: i32) -> i32 {
+    let song: [i32; 8] = [51,51,50,52,52,51,50,51]
+    song[bound(index, 0, 7).to_u64()]
+}
+
+@export("debt_tempo")
+pub fn tempo(judge: i32) -> i32 { tempo_of(judge) }
+
+priv fn tempo_of(judge: i32) -> i32 {
+    match judge { 0 => 625, 1 => 600, 2 => 520, 3 => 500, 4 => 500, _ => 450 }
+}
+
+priv fn vitality(judge: i32) -> i32 {
+    match judge { 0 => 8, 1 => 7, 5 => 5, _ => 6 }
+}
+
+priv fn bronze(judge: i32) -> i32 {
+    match judge { 0 => 56, 1 => 138, 2 => 225, 3 => 292, 4 => 428, _ => 550 }
+}
+
+// The night docket is an optional second set of trials. Reverse the lane
+// sequence, tighten the pulse and introduce a quick reprise on long rests.
+priv fn chart(judge: i32, note: i32, night: i32) -> i32 {
+    let code = script_of(judge, note)
+    if night == 0 { return code }
+    let lane = (code % 10 + 1 + (note / 4) % 2) % 3
+    let kind = code / 10 % 10
+    let gap = code / 100
+    if kind == 1 && gap >= 6 && note % 3 == 0 {
+        let after = script_of(judge, note + 1) / 10 % 10
+        if after == 1 { return 230 + lane }
+    }
+    code / 10 * 10 + lane
+}
+
+@export("debt_forecast")
+pub fn forecast(s: State, offset: i32) -> i32 {
+    if s.phase == 3 { return 400 + refrain_of(s.passage + bound(offset, 0, 8)) }
+    music_word(s, bound(offset, 0, 12))
+}
+
+priv fn pace(judge: i32, night: i32) -> i32 {
+    tempo_of(judge) * (10 - night) / 10
+}
+priv fn lives(judge: i32, night: i32, cleared: i32, oath: i32) -> i32 {
+    vitality(judge) - night - (if cleared >= 5 && oath == 1 { 1 } else { 0 })
+}
+priv fn plating(judge: i32, night: i32) -> i32 {
+    bronze(judge) * (4 + night) / 4 + night * 120
+}

@@ -1,0 +1,92 @@
+namespace court
+
+// Each new district in the night docket counts once, regardless of grade.
+@export("debt_districts")
+pub fn districts(s: State) -> i32 { districts_of(s) }
+
+priv fn districts_of(s: State) -> i32 {
+    let n = 0i32
+    for i in 0u64..6u64 { if s.seals[i] > 0 { n += 1 } }
+    n
+}
+
+priv fn unlocked(s: State, fork: i32) -> bool {
+    match fork {
+        0 => true,
+        1 => districts_of(s) >= 1,
+        2 => districts_of(s) >= 3,
+        3 => districts_of(s) >= 6,
+        _ => false
+    }
+}
+
+@export("debt_tune")
+pub fn tune(mut s: State, fork: i32) -> i32 {
+    if s.phase != 0 || !unlocked(s, fork) { return 0 }
+    s.tuning = fork
+    s.unison = 0
+    1
+}
+
+priv fn needed(s: State) -> i32 {
+    match s.tuning { 1 => 2, 2 => 4, 3 => 5, _ => 3 }
+}
+
+@export("debt_needed")
+pub fn needed_notes(s: State) -> i32 { needed(s) }
+
+@export("debt_bonus")
+pub fn bonus(s: State, fork: i32) -> i32 { peal(s, fork) }
+
+priv fn peal(s: State, fork: i32) -> i32 {
+    let power = 4i32
+    for i in 0u64..4u64 { power += s.levels[i] }
+    match fork { 1 => power * 3 / 5, 3 => power * 3, _ => power }
+}
+
+// Judge the beat the player intended. The early and late halves of the
+// timing window are the same note even if a bell has not yet sounded.
+@export("debt_accent")
+pub fn accent(s: State, at: i32) -> i32 { accent_of(s, at) }
+
+priv fn accent_of(s: State, at: i32) -> i32 {
+    if s.phase != 1 || s.period <= 0 || at < 0 { return 0 }
+    let beat = at / s.period
+    if beat < 4 { return 0 }
+    mask_of(s, (beat - 4) % 8 + 1) | answer_at(s, beat)
+}
+
+// Answer 0 perfect catch, 1 full release, 2 sweep. A release or a catch can
+// be both the final mark and the blow that spends the whole chord.
+priv fn harmony(mut s: State, at: i32, answer: i32) -> i32 {
+    let cost = needed(s)
+    if accent_of(s, at) != 0 { s.unison = std.num.min(cost, s.unison + 1) }
+    if s.unison < cost { return 0 }
+    if (s.tuning == 1 && answer != 0) || (s.tuning != 1 && answer != 1) { return 0 }
+    s.unison = 0
+    s.peals += 1
+    s.peal_at = s.at
+    s.peal_power = peal(s, s.tuning)
+    if s.festival > 0 && s.vote == 2 && s.peals == 1 { s.peal_power *= 2 }
+    if s.tuning == 2 { s.health = std.num.min(s.life, s.health + 1) }
+    s.score += 240
+    s.peal_power
+}
+
+// Project the first eight beats into the workshop so a player can prepare
+// their bell placement. 6 denotes the release that follows a catch.
+@export("debt_opener")
+pub fn opener(s: State, judge: i32, slot: i32) -> i32 {
+    // The invitation's workshop previews the Usher's anniversary chart.
+    if judge < 0 || judge > 6 || slot < 1 || slot > 8 { return 0 }
+    let beat = 1i32
+    for i in 0i32..8i32 {
+        let word = if judge == 6 { parade(1, i) } else { chart(judge, i, s.night) }
+        let attack = (word / 10) % 10
+        if beat == slot { return attack }
+        if attack == 1 && beat + 1 == slot { return 6 }
+        if attack == 4 && beat + 2 == slot { return 6 }
+        beat += word / 200
+    }
+    0
+}

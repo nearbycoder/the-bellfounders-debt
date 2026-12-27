@@ -1,0 +1,10 @@
+site/play/game.js linguist-generated=true whitespace=-blank-at-eol
+site/score.js linguist-generated=true
+src/layout.js linguist-generated=true
+site/art/frames/* linguist-generated=true
+site/fonts/* linguist-vendored=true whitespace=-blank-at-eol
+site/*-LICENSE.txt linguist-vendored=true
+*.wasm binary
+*.mp3 binary
+*.webp binary
+*.mp4 binary

@@ -1,0 +1,60 @@
+namespace court
+
+// Three arrangements can travel with the choir. Only musical choices go on
+// the page, so recalling an early arrangement never rolls back progression.
+// A rest is zero. Other values are the beat plus ten for a second engraving.
+priv fn has_page(s: State, page: i32) -> bool {
+    if page < 0 || page > 2 { return false }
+    for i in 0u64..4u64 {
+        if s.pages[page.to_u64() * 4 + i] > 0 { return true }
+    }
+    false
+}
+
+@export("debt_write_score")
+pub fn write_score(mut s: State, page: i32) -> i32 {
+    if s.phase != 0 || page < 0 || page > 2 || count_of(s) < 2 { return 0 }
+    let p = page.to_u64()
+    for i in 0u64..4u64 {
+        s.pages[p * 4 + i] = if s.levels[i] > 0 { s.slots[i] + 10 * s.engraving[i] } else { 0 }
+    }
+    s.page_charter[p] = if s.cleared >= 5 { s.oath + 1 } else { 0 }
+    s.page_tuning[p] = s.tuning
+    s.page_lead[p] = s.lead
+    1
+}
+
+@export("debt_read_score")
+pub fn read_score(mut s: State, page: i32) -> i32 {
+    if s.phase != 0 || !has_page(s, page) { return 0 }
+    let p = page.to_u64()
+    for i in 0u64..4u64 {
+        let value = s.pages[p * 4 + i]
+        if value > 0 && s.levels[i] > 0 {
+            s.slots[i] = value % 10
+            s.engraving[i] = if s.levels[i] >= 2 { value / 10 } else { 0 }
+        }
+    }
+    if s.page_charter[p] > 0 { s.oath = s.page_charter[p] - 1 }
+    s.tuning = s.page_tuning[p]
+    s.lead = s.page_lead[p]
+    s.unison = 0
+    1
+}
+
+priv fn restore_scores(mut s: State) {
+    for p in 0u64..3u64 {
+        for i in 0u64..4u64 {
+            let n = p * 4 + i
+            let slot = s.pages[n]
+            if slot < 1 || slot > 18 || slot % 10 == 0 || slot % 10 == 9 || s.levels[i] == 0 {
+                s.pages[n] = 0
+            } else if s.levels[i] < 2 { s.pages[n] = slot % 10 }
+        }
+        let cap = if s.cleared == 6 { 4i32 } else if s.cleared == 5 { 3i32 } else { 0i32 }
+        s.page_charter[p] = bound(s.page_charter[p], 0, cap)
+        if !unlocked(s, s.page_tuning[p]) { s.page_tuning[p] = 0 }
+        let lead = s.page_lead[p]
+        if lead < 1 || lead > 4 || s.inlaid[(lead - 1).to_u64()] == 0 { s.page_lead[p] = 0 }
+    }
+}

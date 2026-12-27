@@ -1,0 +1,39 @@
+{
+  "name": "the-bellfounders-debt",
+  "version": "1.0.0",
+  "description": "A rhythm duel at the Court of Hours. A Blood and WebAssembly game.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "blood": "scripts/blood.sh",
+    "build": "scripts/blood.sh build court --emit cdylib --target wasm32-unknown-unknown --release -o ../site/play/game.wasm && node scripts/build.mjs",
+    "dev": "node scripts/serve.mjs",
+    "test": "scripts/blood.sh test && node --test tests/*.test.mjs",
+    "qa": "node tests/browser.mjs",
+    "bake": "node scripts/bake.mjs && node scripts/portraits.mjs",
+    "check": "scripts/blood.sh check",
+    "qa:site": "node tests/site.mjs",
+    "qa:access": "node tests/access.mjs",
+    "qa:campaign": "node tests/campaign.mjs",
+    "qa:late": "node tests/late.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya": "6.0.1",
+    "@fontsource/barlow": "6.0.1",
+    "@fontsource/barlow-condensed": "6.0.1",
+    "@fontsource/cinzel": "6.0.0",
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "sharp": "0.35.6"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nearbycoder/the-bellfounders-debt.git"
+  },
+  "homepage": "https://nearbycoder.github.io/the-bellfounders-debt/"
+}
