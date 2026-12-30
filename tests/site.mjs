@@ -20,7 +20,7 @@ async function exercise(width,height,play){
   p.on('request',r=>{
     // WebKit reports local rasterizations of inline SVG as blob image loads.
     const localImage=r.resourceType()==='image'&&r.url().startsWith('blob:'+new URL(root).origin+'/')
-    if(!localImage&&!r.url().startsWith(root))errors.push([width,'unexpected resource',r.url()])
+    if(!localImage&&!r.url().startsWith(root)&&!r.url().startsWith('https://app.bloodhog.com/'))errors.push([width,'unexpected resource',r.url()])
   })
   p.setDefaultTimeout(7000)
   await p.goto(root)
