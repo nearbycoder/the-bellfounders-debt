@@ -58,7 +58,7 @@ Progress, the live duel and preferences stay in the current origin’s local sto
 
 ## Build and test
 
-Use Node.js 22.12 or newer, npm, Bash and [Blood](https://blood-lang.org/) 0.0.24. Set `BLOOD` to the absolute path of the compiler if it is installed elsewhere. The wrapper checks `~/.blood/toolchains/v0.0.24/blood` and then the executable on PATH. Its database, home, temporary files and compiler cache are local to the checkout.
+Use Node.js 22.12 or newer, npm, Bash and [Blood](https://blood-lang.org/) 0.0.28. Set `BLOOD` to the absolute path of the compiler if it is installed elsewhere. The wrapper checks `~/.blood/toolchains/v0.0.28/blood` and then the executable on PATH. Its database, home, temporary files and compiler cache are local to the checkout.
 
 ```sh
 npm ci

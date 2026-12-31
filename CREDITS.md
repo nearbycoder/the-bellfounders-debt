@@ -22,7 +22,7 @@ The recordings were made with OpenAI Sound. The cast and trailer narrator use Vo
 
 | Component | Contribution | License |
 | --- | --- | --- |
-| [Blood 0.0.24](https://blood-lang.org/) | Compiler and runtime support for the WebAssembly build | [MIT, Anomaly](site/blood-LICENSE.txt) |
+| [Blood 0.0.28](https://blood-lang.org/) | Compiler and runtime support for the WebAssembly build | [MIT, Anomaly](site/blood-LICENSE.txt) |
 | [Three.js](https://threejs.org/) | Geometry, WebGL renderer, camera and RoundedBoxGeometry | [MIT, three.js authors](site/three-LICENSE.txt) |
 | [Cinzel](https://github.com/NDISCOVER/Cinzel) | Titles, weights 600 and 800 | [SIL OFL 1.1, Cinzel Project Authors](site/fonts/cinzel-OFL.txt) |
 | [Alegreya](https://github.com/huertatipografica/Alegreya) | Dialogue, weight 500 | [SIL OFL 1.1, Alegreya Project Authors](site/fonts/alegreya-OFL.txt) |
